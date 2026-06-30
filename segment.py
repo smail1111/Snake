@@ -1,0 +1,50 @@
+import pygame
+
+class Segment():
+    def __init__(self, x, y, size, color):
+        
+        self.x = x
+        self.y = y
+        self.color = color
+        
+        self.size = size
+        self.direction = "R"
+        self.next = None
+
+    def draw(self, screen):
+        pygame.draw.rect(screen, self.color, [self.x * 40, self.y * 40, self.size, self.size])
+
+    def update(self):
+        if self.next != None:
+            self.x = self.next.x
+            self.y = self.next.y
+        
+        else:
+            keys = pygame.key.get_pressed()
+            dir = self.direction
+            
+            if dir in "RL":
+                if keys[pygame.K_UP]:
+                    self.direction = "U"
+                
+                if keys[pygame.K_DOWN]:
+                    self.direction = "D"
+        
+            elif dir in "UD":
+                if keys[pygame.K_RIGHT]:
+                    self.direction = "R"
+                
+                if keys[pygame.K_LEFT]:
+                    self.direction = "L"
+
+            if self.direction == "U":
+                self.y -= 1
+            
+            elif self.direction =="D":
+                self.y += 1
+            
+            elif self.direction == "R":
+                self.x += 1
+            
+            elif self.direction == "L":
+                self.x -= 1

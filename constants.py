@@ -1,0 +1,3 @@
+SNAKE_COLOR = "green"
+GRID_SIZE = 10
+GAME_SPEED = 15
