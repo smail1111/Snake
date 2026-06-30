@@ -19,12 +19,16 @@ class Snake(pygame.sprite.Sprite):
     def update(self):
         for seg in self:
             seg.update()
-        
+
         if self.head.x < 0 or self.head.x > GRID_SIZE - 1 or self.head.y < 0 or self.head.y > GRID_SIZE - 1:
+            print("Game Over!")
+            print(f"Score: {sum(1 for seg in self)}")
             sys.exit()
         
         for seg in self:
-            if seg.x == self.head.x and seg.y == self.head.y and seg.next:
+            if seg.overlaps(self.head) and seg.next:
+                print("Game Over!")
+                print(f"Score: {sum(1 for seg in self)}")
                 sys.exit()
 
 

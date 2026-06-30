@@ -1,18 +1,14 @@
 import pygame
-
-class Segment():
+from pixel import Pixel
+class Segment(Pixel):
     def __init__(self, x, y, size, color):
+        super().__init__(x,y,size,color)
         
-        self.x = x
-        self.y = y
-        self.color = color
-        
-        self.size = size
         self.direction = "R"
         self.next = None
 
     def draw(self, screen):
-        pygame.draw.rect(screen, self.color, [self.x * 40, self.y * 40, self.size, self.size])
+        pygame.draw.rect(screen, self.color, [self.x * self.size, self.y * self.size, self.size, self.size])
 
     def update(self):
         if self.next != None:
