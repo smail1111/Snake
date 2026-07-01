@@ -7,8 +7,7 @@ class Snake(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__(self.containers)
         self.tail = Segment(x,y,40,SNAKE_COLOR)
-        self.head = Segment(x,y,40,SNAKE_COLOR)
-        self.tail.next = self.head
+        self.head = self.tail
     
     
     def draw(self, screen):

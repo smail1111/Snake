@@ -1,9 +1,10 @@
 import pygame
-import random
 import sys
 from segment import Segment
 from player import Snake
 from fruit import Fruit
+from box import Box
+from hole import Hole
 from constants import *
 
 #SETTING GLOBAL INITIALS
@@ -55,27 +56,55 @@ def run_snake():
     #SETTING GAME INITIALS
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
+    pixels = pygame.sprite.Group()
     fruits = pygame.sprite.Group()
+    if BOX_MODE:
+        boxes = pygame.sprite.Group()
+        holes = pygame.sprite.Group()
 
     Snake.containers = (updatable, drawable)
-    Fruit.containers = (fruits, drawable)
-    Segment.containers = ()
+    Fruit.containers = (fruits, drawable, pixels)
+    if BOX_MODE:
+        Box.containers = (boxes, drawable, pixels)
+        Hole.containers = (holes, drawable, pixels)
+    Segment.containers = (pixels)
     
     player = Snake(0,0)
 
-    def make_fruit():
-        x, y = random.randint(0,GRID_SIZE-1), random.randint(0,GRID_SIZE-1)
 
-        for seg in player:
-            if x == seg.x and y == seg.y:
-                x, y = random.randint(0,GRID_SIZE-1), random.randint(0,GRID_SIZE-1)
-
-        fruit = Fruit(x,y,40,FRUIT_COLOR)
+    coordinates = set()
     
-    make_fruit()
+    for i in range(0,GRID_SIZE):
+        for j in range(0,GRID_SIZE):
+            coordinates.add((i,j))
+    
+    
+    def make_objects(Object, color, amount=FRUIT_SPAWN_AMOUNT):
+        for i in range(0,amount):
+            import random
+            blocked_positions = set()
+            
+            for pixel in pixels:
+                blocked_positions.add((pixel.x, pixel.y))
+            
+            choices = (list(coordinates.copy() - blocked_positions))
+            
+            if not choices:
+                return
+            
+            choice = random.choice(choices)
+
+            object = Object(choice[0],choice[1],40,color)
+    
+    
+    if BOX_MODE:
+        make_objects(Box, "orange")
+        make_objects(Hole, "yellow")
+    else:
+        make_objects(Fruit,"red")
     
     clock = pygame.time.Clock()
-
+    
     while True:
         #GAME LOOP
         screen.fill("black")
@@ -91,7 +120,26 @@ def run_snake():
             if fruit.overlaps(player.head):
                 player.add_segment()
                 fruit.kill()
-                make_fruit()
+                if not BOX_MODE:
+                    if not fruits:
+                        make_objects(Fruit,"red")
+        
+        if BOX_MODE:
+            for box in boxes:
+                box.update(player, boxes)
+                
+                for hole in holes:
+                    if box.overlaps(hole):
+                        box.kill()
+                        hole.kill()
+                        fruit = Fruit(hole.x, hole.y, 40, "red")
+            
+            if len(list(boxes)) < len(list(holes)):
+                make_objects(Box,"orange",1)
+
+            if not holes and not fruits:
+                    make_objects(Box, "orange")
+                    make_objects(Hole, "yellow")
         
         for sprite in drawable:
             sprite.draw(screen)
