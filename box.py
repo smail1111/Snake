@@ -1,6 +1,7 @@
 import pygame
 import sys
 from pixel import Pixel
+from hole import Hole
 from constants import *
 
 class Box(Pixel):
@@ -10,7 +11,7 @@ class Box(Pixel):
     def draw(self,screen):
         pygame.draw.rect(screen, self.color, [self.x * self.size, self.y * self.size, self.size, self.size])
 
-    def update(self,player,boxes):
+    def update(self, player, pixels):
 
         if self.overlaps(player.head):
             if player.head.direction == "U":
@@ -26,9 +27,10 @@ class Box(Pixel):
                 self.x -= 1
                 self.direction = "L"
             
-        for box in boxes:
-            if self.overlaps(box) and box is not self:
-                sys.exit()
+        for pixel in pixels:
+            if not isinstance(pixel, Hole) and pixel is not self:
+                if self.overlaps(pixel):
+                    sys.exit()
             
         if self.x < 0 or self.x > GRID_SIZE - 1 or self.y < 0 or self.y > GRID_SIZE - 1:
             self.kill()

@@ -25,7 +25,7 @@ class Snake(pygame.sprite.Sprite):
             sys.exit()
         
         for seg in self:
-            if seg.overlaps(self.head) and seg.next:
+            if seg.overlaps(self.head) and seg is not self.head:
                 print("Game Over!")
                 print(f"Score: {sum(1 for seg in self)}")
                 sys.exit()

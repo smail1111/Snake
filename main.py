@@ -5,6 +5,7 @@ from player import Snake
 from fruit import Fruit
 from box import Box
 from hole import Hole
+from wall import Wall
 from constants import *
 
 #SETTING GLOBAL INITIALS
@@ -61,14 +62,18 @@ def run_snake():
     if BOX_MODE:
         boxes = pygame.sprite.Group()
         holes = pygame.sprite.Group()
+    if WALL_MODE:
+        walls = pygame.sprite.Group()
 
     Snake.containers = (updatable, drawable)
     Fruit.containers = (fruits, drawable, pixels)
     if BOX_MODE:
         Box.containers = (boxes, drawable, pixels)
         Hole.containers = (holes, drawable, pixels)
+    if WALL_MODE:
+        Wall.containers = (walls, drawable, pixels)
     Segment.containers = (pixels)
-    
+
     player = Snake(0,0)
 
 
@@ -77,34 +82,34 @@ def run_snake():
     for i in range(0,GRID_SIZE):
         for j in range(0,GRID_SIZE):
             coordinates.add((i,j))
-    
-    
+
+
     def make_objects(Object, color, amount=FRUIT_SPAWN_AMOUNT):
         for i in range(0,amount):
             import random
             blocked_positions = set()
-            
+
             for pixel in pixels:
                 blocked_positions.add((pixel.x, pixel.y))
-            
+
             choices = (list(coordinates.copy() - blocked_positions))
-            
+
             if not choices:
                 return
-            
+
             choice = random.choice(choices)
 
             object = Object(choice[0],choice[1],40,color)
-    
-    
+
+
     if BOX_MODE:
         make_objects(Box, "orange")
         make_objects(Hole, "yellow")
     else:
         make_objects(Fruit,"red")
-    
+
     clock = pygame.time.Clock()
-    
+
     while True:
         #GAME LOOP
         screen.fill("black")
@@ -115,7 +120,7 @@ def run_snake():
 
         for sprite in updatable:
             sprite.update()
-        
+
         for fruit in fruits:
             if fruit.overlaps(player.head):
                 player.add_segment()
@@ -123,24 +128,34 @@ def run_snake():
                 if not BOX_MODE:
                     if not fruits:
                         make_objects(Fruit,"red")
-        
+                        if WALL_MODE:
+                            make_objects(Wall,"grey",1)
+
         if BOX_MODE:
             for box in boxes:
-                box.update(player, boxes)
-                
-                for hole in holes:
-                    if box.overlaps(hole):
-                        box.kill()
-                        hole.kill()
-                        fruit = Fruit(hole.x, hole.y, 40, "red")
-            
+                if box.overlaps(player.head):
+                    box.update(player,pixels)
+
+                    for hole in holes:
+                        if box.overlaps(hole):
+                            box.kill()
+                            hole.kill()
+                            fruit = Fruit(hole.x, hole.y, 40, "red")
+
             if len(list(boxes)) < len(list(holes)):
                 make_objects(Box,"orange",1)
 
             if not holes and not fruits:
                     make_objects(Box, "orange")
                     make_objects(Hole, "yellow")
-        
+                    if WALL_MODE:
+                        make_objects(Wall,"grey",1)
+
+        if WALL_MODE:
+            for wall in walls:
+                if wall.overlaps(player.head):
+                    sys.exit()
+
         for sprite in drawable:
             sprite.draw(screen)
 
