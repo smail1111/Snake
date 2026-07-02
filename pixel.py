@@ -9,4 +9,9 @@ class Pixel(pygame.sprite.Sprite):
         self.color = color
 
     def overlaps(self, pixel):
-        return self.x == pixel.x and self.y == pixel.y
+        return (
+            pixel.x >= self.x and 
+            pixel.x <= self. x + self.size/40 - 1 and 
+            pixel.y >= self.y and 
+            pixel.y <= self. y + self.size/40 - 1
+            )

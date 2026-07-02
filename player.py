@@ -15,9 +15,9 @@ class Snake(pygame.sprite.Sprite):
             seg.draw(screen)
 
     
-    def update(self):
+    def update(self, player):
         for seg in self:
-            seg.update()
+            seg.update(player)
 
         
         if LOOPING:

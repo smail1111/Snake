@@ -6,6 +6,7 @@ from fruit import Fruit
 from box import Box
 from hole import Hole
 from wall import Wall
+from mine import Mine
 from constants import *
 
 #SETTING GLOBAL INITIALS
@@ -14,6 +15,8 @@ pygame.init()
 screen = pygame.display.set_mode((GRID_SIZE * 40, GRID_SIZE * 40))
 
 pygame.display.set_caption("Snake")
+
+SCREEN_SIZE = GRID_SIZE * 40
 
 title_font = pygame.font.Font('freesansbold.ttf', SCREEN_SIZE // 4)
 
@@ -67,6 +70,8 @@ def run_snake():
 
     Snake.containers = (updatable, drawable)
     Fruit.containers = (fruits, drawable, pixels)
+    if MINE_MODE:
+        Mine.containers = (drawable, updatable)
     if BOX_MODE:
         Box.containers = (boxes, drawable, pixels)
         Hole.containers = (holes, drawable, pixels)
@@ -84,11 +89,11 @@ def run_snake():
             coordinates.add((i,j))
 
     #MAKE AN OBJECT OF A SPECIFIED TYPE, COLOR, AND OPTIONAL AMOUNT
-    def make_objects(Object, color, amount=FRUIT_SPAWN_AMOUNT):
+    def make_objects(Object, color, amount=FRUIT_SPAWN_AMOUNT, size=1):
         for i in range(0,amount):
             import random
             blocked_positions = set()
-
+            
             for pixel in pixels:
                 blocked_positions.add((pixel.x, pixel.y))
             #OBJECT CANNOT SPAWN OVERLAPPING AN EXISTING OBJECT
@@ -99,7 +104,7 @@ def run_snake():
 
             choice = random.choice(choices)
 
-            object = Object(choice[0],choice[1],40,color)
+            object = Object(choice[0],choice[1],size*40,color)
 
 
     if BOX_MODE:
@@ -119,13 +124,18 @@ def run_snake():
                 sys.exit()
 
         for sprite in updatable:
-            sprite.update()
+            sprite.update(player)
 
         for fruit in fruits:
             if fruit.overlaps(player.head):
                 player.add_segment()
                 fruit.kill()
                 
+                if PORTAL_MODE:
+                    for other in fruits:
+                            other.kill()
+                            player.head.x, player.head.y = other.x, other.y
+                                            
                 if CRUMBLE_MODE:
                     for seg in player:
                         if seg is not player.head:
@@ -135,7 +145,11 @@ def run_snake():
                     if not fruits:
                         make_objects(Fruit,"red")
                         if WALL_MODE:
-                            make_objects(Wall,"grey",1)
+                            make_objects(Wall,"grey",WALL_SPAWN_AMOUNT)
+                        if MINE_MODE:
+                            make_objects(Mine,"red",MINE_SPAWN_AMOUNT,MINE_SIZE)
+                    
+                    break
 
         if BOX_MODE:
             for box in boxes:
@@ -155,7 +169,11 @@ def run_snake():
                     make_objects(Box, "orange")
                     make_objects(Hole, "yellow")
                     if WALL_MODE:
-                        make_objects(Wall,"grey",1)
+                        make_objects(Wall,"grey",WALL_SPAWN_AMOUNT)
+                    if MINE_MODE:
+                        make_objects(Mine,"red",MINE_SPAWN_AMOUNT,MINE_SIZE)
+                    
+                    break
 
         if WALL_MODE or CRUMBLE_MODE:
             for wall in walls:

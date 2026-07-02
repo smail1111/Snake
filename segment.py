@@ -10,7 +10,7 @@ class Segment(Pixel):
     def draw(self, screen):
         pygame.draw.rect(screen, self.color, [self.x * self.size, self.y * self.size, self.size, self.size])
 
-    def update(self):
+    def update(self, player):
         if self.next != None:
             self.x = self.next.x
             self.y = self.next.y
