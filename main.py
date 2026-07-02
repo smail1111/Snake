@@ -18,13 +18,24 @@ pygame.display.set_caption("Snake")
 
 SCREEN_SIZE = GRID_SIZE * 40
 
-title_font = pygame.font.Font('freesansbold.ttf', SCREEN_SIZE // 4)
+def render_text(text,color,size,position):
+    text = pygame.font.Font("freesansbold.ttf", size).render(text, True, color)
+    rect = text.get_rect()
+    rect.center = position
+    return text, rect
 
-font = pygame.font.Font('freesansbold.ttf', SCREEN_SIZE // 12)
 #SCREEN CENTER COORDINATES
-x = SCREEN_SIZE / 2
-y = SCREEN_SIZE / 2
+x = SCREEN_SIZE // 2
+y = SCREEN_SIZE // 2
 
+configs = {
+            "box": False, 
+            "wall": False, 
+            "crumble": False, 
+            "portal": False, 
+            "mine": False, 
+            "loop": False
+            }
 
 def main():
     # TITLE SCREEN LOOP
@@ -38,48 +49,62 @@ def main():
 
         keys = pygame.key.get_pressed()
         if keys[pygame.K_RETURN]:
-            run_snake()
+            run_snake(configs)
+        
+        elif keys[pygame.K_1]:
+            configs["box"] = True
+        elif keys[pygame.K_2]:
+            configs["wall"] = True
+        elif keys[pygame.K_3]:
+            configs["crumble"] = True
+        elif keys[pygame.K_4]:
+            configs["portal"] = True
+        elif keys[pygame.K_5]:
+            configs["mine"] = True
+        elif keys[pygame.K_6]:
+            configs["loop"] = True
 
+        title_text, text_rect_3 = render_text(
+            f"Snake", "white", SCREEN_SIZE // 4, (x, y - SCREEN_SIZE // 10))
 
-        title_text = title_font.render(f'Snake', True, "white")
-        textRect1 = title_text.get_rect()
-        textRect1.center = (x, y- SCREEN_SIZE//8)
+        play_text, text_rect_2 = render_text(
+            f"Press Enter to Play", "white", SCREEN_SIZE // 12, (x, y + SCREEN_SIZE // 10))
+        
+        settings_text, text_rect_1 = render_text(
+            f"{str(configs).upper()[1:-1]}", "white", SCREEN_SIZE // 50 , (x, y + SCREEN_SIZE // 3))
 
-        play_text = font.render(f'Press Enter to Play', True, "white")
-        textRect0 = play_text.get_rect()
-        textRect0.center = (x, y+ SCREEN_SIZE//16)
-
-        screen.blit(title_text, textRect1)
-        screen.blit(play_text, textRect0)
+        screen.blit(title_text, text_rect_3)
+        screen.blit(play_text, text_rect_2)
+        screen.blit(settings_text, text_rect_1)
 
 
         pygame.display.flip()
 
 
-def run_snake():
+def run_snake(configs):
     #SETTING GAME INITIALS
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     pixels = pygame.sprite.Group()
     fruits = pygame.sprite.Group()
-    if BOX_MODE:
+    if configs["box"]:
         boxes = pygame.sprite.Group()
         holes = pygame.sprite.Group()
-    if WALL_MODE or CRUMBLE_MODE:
+    if configs["wall"] or configs["crumble"]:
         walls = pygame.sprite.Group()
 
     Snake.containers = (updatable, drawable)
     Fruit.containers = (fruits, drawable, pixels)
-    if MINE_MODE:
+    if configs["mine"]:
         Mine.containers = (drawable, updatable)
-    if BOX_MODE:
+    if configs["box"]:
         Box.containers = (boxes, drawable, pixels)
         Hole.containers = (holes, drawable, pixels)
-    if WALL_MODE or CRUMBLE_MODE:
+    if configs["wall"] or configs["crumble"]:
         Wall.containers = (walls, drawable, pixels)
     Segment.containers = (pixels)
 
-    player = Snake(0,0)
+    player = Snake(0, 0, configs)
 
     #SET OF ALL POSSIBLE COORDINATES
     coordinates = set()
@@ -107,7 +132,7 @@ def run_snake():
             object = Object(choice[0],choice[1],size*40,color)
 
 
-    if BOX_MODE:
+    if configs["box"]:
         make_objects(Box, "orange")
         make_objects(Hole, "yellow")
     else:
@@ -131,27 +156,27 @@ def run_snake():
                 player.add_segment()
                 fruit.kill()
                 
-                if PORTAL_MODE:
+                if configs["portal"]:
                     for other in fruits:
                             other.kill()
                             player.head.x, player.head.y = other.x, other.y
                                             
-                if CRUMBLE_MODE:
+                if configs["crumble"]:
                     for seg in player:
                         if seg is not player.head:
                             wall = Wall(seg.x,seg.y,40,"grey")
                 
-                if not BOX_MODE:
+                if not configs["box"]:
                     if not fruits:
                         make_objects(Fruit,"red")
-                        if WALL_MODE:
+                        if configs["wall"]:
                             make_objects(Wall,"grey",WALL_SPAWN_AMOUNT)
-                        if MINE_MODE:
+                        if configs['mine']:
                             make_objects(Mine,"red",MINE_SPAWN_AMOUNT,MINE_SIZE)
                     
                     break
 
-        if BOX_MODE:
+        if configs["box"]:
             for box in boxes:
                 if box.overlaps(player.head):
                     box.update(player,pixels)
@@ -168,14 +193,14 @@ def run_snake():
             if not holes and not fruits:
                     make_objects(Box, "orange")
                     make_objects(Hole, "yellow")
-                    if WALL_MODE:
+                    if configs["wall"]:
                         make_objects(Wall,"grey",WALL_SPAWN_AMOUNT)
-                    if MINE_MODE:
+                    if configs["mine"]:
                         make_objects(Mine,"red",MINE_SPAWN_AMOUNT,MINE_SIZE)
                     
-                    break
+                    
 
-        if WALL_MODE or CRUMBLE_MODE:
+        if configs["wall"] or configs["crumble"]:
             for wall in walls:
                 if wall.overlaps(player.head):
                     sys.exit()

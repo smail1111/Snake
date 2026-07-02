@@ -4,11 +4,13 @@ from segment import Segment
 from constants import *
 
 class Snake(pygame.sprite.Sprite):
-    def __init__(self, x, y):
+    def __init__(self, x, y, configs):
         super().__init__(self.containers)
+        
         self.tail = Segment(x,y,40,SNAKE_COLOR)
         self.head = self.tail
-    
+        
+        self.configs = configs
     
     def draw(self, screen):
         for seg in self:
@@ -20,7 +22,7 @@ class Snake(pygame.sprite.Sprite):
             seg.update(player)
 
         
-        if LOOPING:
+        if self.configs["loop"]:
             if self.head.x < 0:
                 self.head.x = GRID_SIZE - 1
             elif self.head.x > GRID_SIZE - 1:
