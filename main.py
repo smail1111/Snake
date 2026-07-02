@@ -18,7 +18,7 @@ pygame.display.set_caption("Snake")
 title_font = pygame.font.Font('freesansbold.ttf', SCREEN_SIZE // 4)
 
 font = pygame.font.Font('freesansbold.ttf', SCREEN_SIZE // 12)
-
+#SCREEN CENTER COORDINATES
 x = SCREEN_SIZE / 2
 y = SCREEN_SIZE / 2
 
@@ -62,7 +62,7 @@ def run_snake():
     if BOX_MODE:
         boxes = pygame.sprite.Group()
         holes = pygame.sprite.Group()
-    if WALL_MODE:
+    if WALL_MODE or CRUMBLE_MODE:
         walls = pygame.sprite.Group()
 
     Snake.containers = (updatable, drawable)
@@ -70,20 +70,20 @@ def run_snake():
     if BOX_MODE:
         Box.containers = (boxes, drawable, pixels)
         Hole.containers = (holes, drawable, pixels)
-    if WALL_MODE:
+    if WALL_MODE or CRUMBLE_MODE:
         Wall.containers = (walls, drawable, pixels)
     Segment.containers = (pixels)
 
     player = Snake(0,0)
 
-
+    #SET OF ALL POSSIBLE COORDINATES
     coordinates = set()
-    
+    #GENERATE ALL POSSIBLE COORDINATES
     for i in range(0,GRID_SIZE):
         for j in range(0,GRID_SIZE):
             coordinates.add((i,j))
 
-
+    #MAKE AN OBJECT OF A SPECIFIED TYPE, COLOR, AND OPTIONAL AMOUNT
     def make_objects(Object, color, amount=FRUIT_SPAWN_AMOUNT):
         for i in range(0,amount):
             import random
@@ -91,7 +91,7 @@ def run_snake():
 
             for pixel in pixels:
                 blocked_positions.add((pixel.x, pixel.y))
-
+            #OBJECT CANNOT SPAWN OVERLAPPING AN EXISTING OBJECT
             choices = (list(coordinates.copy() - blocked_positions))
 
             if not choices:
@@ -125,6 +125,12 @@ def run_snake():
             if fruit.overlaps(player.head):
                 player.add_segment()
                 fruit.kill()
+                
+                if CRUMBLE_MODE:
+                    for seg in player:
+                        if seg is not player.head:
+                            wall = Wall(seg.x,seg.y,40,"grey")
+                
                 if not BOX_MODE:
                     if not fruits:
                         make_objects(Fruit,"red")
@@ -151,7 +157,7 @@ def run_snake():
                     if WALL_MODE:
                         make_objects(Wall,"grey",1)
 
-        if WALL_MODE:
+        if WALL_MODE or CRUMBLE_MODE:
             for wall in walls:
                 if wall.overlaps(player.head):
                     sys.exit()
