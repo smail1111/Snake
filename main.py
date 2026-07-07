@@ -12,11 +12,10 @@ from constants import *
 #SETTING GLOBAL INITIALS
 pygame.init()
 
-screen = pygame.display.set_mode((GRID_SIZE * 40, GRID_SIZE * 40))
-
-pygame.display.set_caption("Snake")
-
 SCREEN_SIZE = GRID_SIZE * 40
+
+screen = pygame.display.set_mode((SCREEN_SIZE, SCREEN_SIZE))
+pygame.display.set_caption("Snake")
 
 def render_text(text,color,size,position):
     text = pygame.font.Font("freesansbold.ttf", size).render(text, True, color)
@@ -28,6 +27,7 @@ def render_text(text,color,size,position):
 x = SCREEN_SIZE // 2
 y = SCREEN_SIZE // 2
 
+#GAME OPTIONS
 configs = {
             "box": False, 
             "wall": False, 
@@ -43,14 +43,18 @@ def main():
 
         screen.fill("black")
 
+        #QUIT GAME
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
 
         keys = pygame.key.get_pressed()
+        
+        #RUN GAME
         if keys[pygame.K_RETURN]:
             run_snake(configs)
         
+        #UPDATE GAME OPTIONS
         elif keys[pygame.K_1]:
             configs["box"] = True
         elif keys[pygame.K_2]:
@@ -64,8 +68,14 @@ def main():
         elif keys[pygame.K_6]:
             configs["loop"] = True
 
+        #OUTLINE TITLE
+        for i in range (1, SCREEN_SIZE // 48):
+            outline, rect = render_text(f"Snake", "darkgreen", SCREEN_SIZE // 4, (x - i, y - SCREEN_SIZE // 10 + i))
+            screen.blit(outline, rect)
+
+        #DRAW TEXT
         title_text, text_rect_3 = render_text(
-            f"Snake", "white", SCREEN_SIZE // 4, (x, y - SCREEN_SIZE // 10))
+            f"Snake", "lightgreen", SCREEN_SIZE // 4, (x, y - SCREEN_SIZE // 10))
 
         play_text, text_rect_2 = render_text(
             f"Press Enter to Play", "white", SCREEN_SIZE // 12, (x, y + SCREEN_SIZE // 10))
@@ -77,7 +87,7 @@ def main():
         screen.blit(play_text, text_rect_2)
         screen.blit(settings_text, text_rect_1)
 
-
+        #UPDATE DISPLAY
         pygame.display.flip()
 
 
@@ -103,7 +113,8 @@ def run_snake(configs):
     if configs["wall"] or configs["crumble"]:
         Wall.containers = (walls, drawable, pixels)
     Segment.containers = (pixels)
-
+    
+    #MAKE PLAYER
     player = Snake(0, 0, configs)
 
     #SET OF ALL POSSIBLE COORDINATES
@@ -113,8 +124,12 @@ def run_snake(configs):
         for j in range(0,GRID_SIZE):
             coordinates.add((i,j))
 
-    #MAKE AN OBJECT OF A SPECIFIED TYPE, COLOR, AND OPTIONAL AMOUNT
+    #MAKE AN OBJECT OF A SPECIFIED TYPE, COLOR, OPTIONAL AMOUNT, AND OPTIONAL SIZE
     def make_objects(Object, color, amount=FRUIT_SPAWN_AMOUNT, size=1):
+        #SPAWN TWO FRUITS FOR PORTAL MODE
+        if configs["portal"] and amount < 2 and Object is Fruit:
+            amount = 2
+        
         for i in range(0,amount):
             import random
             blocked_positions = set()
@@ -129,9 +144,9 @@ def run_snake(configs):
 
             choice = random.choice(choices)
 
-            object = Object(choice[0],choice[1],size*40,color)
+            Object(choice[0],choice[1],size*40,color)
 
-
+    #SPAWN STARTING OBJECTS
     if configs["box"]:
         make_objects(Box, "orange")
         make_objects(Hole, "yellow")
@@ -142,7 +157,7 @@ def run_snake(configs):
 
     while True:
         #GAME LOOP
-        screen.fill("black")
+        screen.fill("lightgreen")
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -152,20 +167,24 @@ def run_snake(configs):
             sprite.update(player)
 
         for fruit in fruits:
+            #PLAYER COLLECTS A FRUIT
             if fruit.overlaps(player.head):
                 player.add_segment()
                 fruit.kill()
                 
+                #TELEPORT PLAYER
                 if configs["portal"]:
                     for other in fruits:
                             other.kill()
                             player.head.x, player.head.y = other.x, other.y
-                                            
+
+                #SPAWN WALLS
                 if configs["crumble"]:
                     for seg in player:
                         if seg is not player.head:
-                            wall = Wall(seg.x,seg.y,40,"grey")
-                
+                            Wall(seg.x,seg.y,40,"grey")
+
+                #SPAWN NEW OBJECTS
                 if not configs["box"]:
                     if not fruits:
                         make_objects(Fruit,"red")
@@ -173,23 +192,27 @@ def run_snake(configs):
                             make_objects(Wall,"grey",WALL_SPAWN_AMOUNT)
                         if configs['mine']:
                             make_objects(Mine,"red",MINE_SPAWN_AMOUNT,MINE_SIZE)
-                    
                     break
 
+        #BOX MODE
         if configs["box"]:
             for box in boxes:
+                #PUSH BOX
                 if box.overlaps(player.head):
-                    box.update(player,pixels)
+                    box.update(player, pixels)
 
+                    #SPAWN FRUIT IF BOX OVERLAPS HOLE
                     for hole in holes:
                         if box.overlaps(hole):
                             box.kill()
                             hole.kill()
-                            fruit = Fruit(hole.x, hole.y, 40, "red")
+                            Fruit(hole.x, hole.y, 40, "red")
 
-            if len(list(boxes)) < len(list(holes)):
+            #SPAWN NEW BOX IF BOX LEAVES SCREEN
+            if len(boxes) < len(holes):
                 make_objects(Box,"orange",1)
 
+            #SPAWN NEW OBJECTS
             if not holes and not fruits:
                     make_objects(Box, "orange")
                     make_objects(Hole, "yellow")
@@ -197,10 +220,10 @@ def run_snake(configs):
                         make_objects(Wall,"grey",WALL_SPAWN_AMOUNT)
                     if configs["mine"]:
                         make_objects(Mine,"red",MINE_SPAWN_AMOUNT,MINE_SIZE)
-                    
-                    
 
+        #WALL MODE
         if configs["wall"] or configs["crumble"]:
+            #CHECK IF PLAYER OVERLAPS WALL
             for wall in walls:
                 if wall.overlaps(player.head):
                     sys.exit()
@@ -209,8 +232,8 @@ def run_snake(configs):
             sprite.draw(screen)
 
         clock.tick(GAME_SPEED)
-
         pygame.display.flip()
+
 
 #CALL MAIN
 if __name__ == "__main__":

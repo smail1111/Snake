@@ -5,11 +5,13 @@ from hole import Hole
 from constants import *
 
 class Box(Pixel):
+    
     def __init__(self,x,y,size,color):
         super().__init__(x,y,size,color)
         self.direction = None
     def draw(self,screen):
         pygame.draw.rect(screen, self.color, [self.x * self.size, self.y * self.size, self.size, self.size])
+        pygame.draw.rect(screen, "black", [self.x * self.size, self.y * self.size, self.size, self.size], 5)
 
     def update(self, player, pixels):
 
