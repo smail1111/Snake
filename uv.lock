@@ -18,8 +18,8 @@ wheels = [
 ]
 
 [[package]]
-name = "snake"
-version = "0.1.0"
+name = "Snake"
+version = "1.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "pygame" },
